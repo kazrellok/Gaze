@@ -13,7 +13,14 @@ jobs:
           distribution: temurin
           java-version: 17
       - name: Extract project
-        run: unzip -o GazeBubble-build.zip
+        run: |
+          echo "Files in repo:"; ls -la
+          for z in *.zip; do
+            if unzip -l "$z" | grep -q "gazebubble/GazeEngine.kt"; then
+              echo "Using $z"; unzip -o "$z"
+            fi
+          done
+          test -d GazeBubble/app || { echo "No GazeBubble zip found in repo root"; exit 1; }
       - name: Download face model
         run: |
           mkdir -p GazeBubble/app/src/main/assets
