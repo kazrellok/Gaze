@@ -1,42 +1,30 @@
-
 name: Build GazeBubble APK
-
 on:
   push:
     branches: [ "main" ]
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK packages
-        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-
       - name: Extract project
-        run: unzip -o GazeBubble_phone_build.zip -d project
-
-      - name: Build APK
+        run: unzip -o GazeBubble-build.zip
+      - name: Download face model
         run: |
-          cd project
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+          mkdir -p GazeBubble/app/src/main/assets
+          curl -L -o GazeBubble/app/src/main/assets/face_landmarker.task https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - name: Build APK
+        working-directory: GazeBubble
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
         with:
           name: GazeBubble-APK
-          path: project/**/build/outputs/apk/debug/*.apk
+          path: GazeBubble/app/build/outputs/apk/debug/app-debug.apk
