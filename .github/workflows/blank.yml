@@ -14,13 +14,16 @@ jobs:
           java-version: 17
       - name: Extract project
         run: |
-          echo "Files in repo:"; ls -la
+          ls -la
+          FOUND=0
           for z in *.zip; do
-            if unzip -l "$z" | grep -q "gazebubble/GazeEngine.kt"; then
-              echo "Using $z"; unzip -o "$z"
+            if unzip -l "$z" | grep -q "GazeBubble/VERSION_2"; then
+              echo "Using $z"; unzip -o "$z"; FOUND=1
+            else
+              echo "Skipping old zip: $z"
             fi
           done
-          test -d GazeBubble/app || { echo "No GazeBubble zip found in repo root"; exit 1; }
+          test "$FOUND" = "1" || { echo "NEW v2 ZIP NOT FOUND IN REPO ROOT"; exit 1; }
       - name: Download face model
         run: |
           mkdir -p GazeBubble/app/src/main/assets
@@ -33,5 +36,5 @@ jobs:
         run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: GazeBubble-APK
+          name: GazeBubble-v2-APK
           path: GazeBubble/app/build/outputs/apk/debug/app-debug.apk
